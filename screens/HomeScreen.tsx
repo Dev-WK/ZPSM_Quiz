@@ -1,33 +1,56 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TESTS } from '../data/tests.ts';
+import type { TestSummary } from '../data/tests.ts';
+import { fetchTests } from '../api/client.ts';
 import type { HomeNavigation } from '../navigation/types.ts';
 import { FONTS } from '../theme/fonts.ts';
+
 export default function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
+  const [tests, setTests] = useState<TestSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetchTests()
+      .then((data) => {
+        if (active) setTests(data);
+      })
+      .catch((err) => console.warn(err))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.list}>
-        {TESTS.map((test) => (
-          <Pressable
-            key={test.id}
-            style={styles.card}
-            onPress={() => navigation.navigate('Quiz', { testId: test.id })}
-          >
-            <Text style={styles.title}>{test.name}</Text>
-            <Text style={styles.description}>{test.description}</Text>
-            <Text style={styles.meta}>{test.numberOfTasks} pytań</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#102A43" />
+        </View>
+      ) : (
+        <ScrollView contentContainerStyle={styles.list}>
+          {tests.map((test) => (
+            <Pressable
+              key={test.id}
+              style={styles.card}
+              onPress={() => navigation.navigate('Quiz', { testId: test.id, testName: test.name })}
+            >
+              <Text style={styles.title}>{test.name}</Text>
+              <Text style={styles.description}>{test.description}</Text>
+              <Text style={styles.meta}>{test.numberOfTasks} pytań</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
 
-      <SafeAreaView edges={['bottom']} style={styles.footerSafeArea}>   
-        <Pressable
-          style={styles.footer}
-          onPress={() => navigation.navigate('Results')}
-        >
+      <SafeAreaView edges={['bottom']} style={styles.footerSafeArea}>
+        <Pressable style={styles.footer} onPress={() => navigation.navigate('Results')}>
           <Text style={styles.footerText}>Wyniki</Text>
         </Pressable>
       </SafeAreaView>
@@ -37,6 +60,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: 16, gap: 12 },
   card: {
     backgroundColor: '#F2F5F8',
@@ -44,15 +68,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     gap: 4,
   },
-  title: { fontSize: 20, fontWeight: '700', color: '#102A43',fontFamily: FONTS.heading },
-  description: { fontSize: 14, color: '#486581',fontFamily: FONTS.body },
-  meta: { fontSize: 13, color: '#627D98', marginTop: 4,fontFamily: FONTS.body },
-  footerSafeArea: {
-    backgroundColor: '#102A43',
-  },
-  footer: {
-    paddingVertical: 18,
-    alignItems: 'center',
-  },
-  footerText: { color: '#fff', fontSize: 16, fontWeight: '600',fontFamily: FONTS.heading },
+  title: { fontSize: 20, fontFamily: FONTS.heading, color: '#102A43' },
+  description: { fontSize: 14, fontFamily: FONTS.body, color: '#486581' },
+  meta: { fontSize: 13, fontFamily: FONTS.body, color: '#627D98', marginTop: 4 },
+  footerSafeArea: { backgroundColor: '#102A43' },
+  footer: { paddingVertical: 18, alignItems: 'center' },
+  footerText: { color: '#fff', fontSize: 16, fontFamily: FONTS.heading },
 });
