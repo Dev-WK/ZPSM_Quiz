@@ -1,20 +1,48 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import 'react-native-gesture-handler';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import RootNavigator from './navigation/RootNavigator.tsx';
+import WelcomeScreen from './screens/WelcomeScreen.tsx';
+import { acceptTerms, hasAcceptedTerms } from './storage/storage.ts';
 
 export default function App() {
+  const [accepted, setAccepted] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    hasAcceptedTerms()
+      .then((value) => setAccepted(value === true))
+      .catch(() => setAccepted(false));
+  }, []);
+
+  async function handleAccept() {
+    await acceptTerms();
+    setAccepted(true);
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      {accepted === null ? (
+        <View style={styles.loader}>
+          <ActivityIndicator size="large" color="#102A43" />
+        </View>
+      ) : !accepted ? (
+        <WelcomeScreen onAccept={handleAccept} />
+      ) : (
+        <NavigationContainer>
+          <RootNavigator />
+        </NavigationContainer>
+      )}
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  loader: {
     flex: 1,
-    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#fff',
   },
 });
