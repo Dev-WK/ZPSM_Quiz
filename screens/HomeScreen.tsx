@@ -3,7 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TESTS } from '../data/tests.ts';
 import type { HomeNavigation } from '../navigation/types.ts';
-
+import { FONTS } from '../theme/fonts.ts';
 export default function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
 
@@ -23,7 +23,7 @@ export default function HomeScreen() {
         ))}
       </ScrollView>
 
-      <SafeAreaView edges={['bottom']} style={styles.footerSafeArea}>
+      <SafeAreaView edges={['bottom']} style={styles.footerSafeArea}>   
         <Pressable
           style={styles.footer}
           onPress={() => navigation.navigate('Results')}
@@ -44,9 +44,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     gap: 4,
   },
-  title: { fontSize: 20, fontWeight: '700', color: '#102A43' },
-  description: { fontSize: 14, color: '#486581' },
-  meta: { fontSize: 13, color: '#627D98', marginTop: 4 },
+  title: { fontSize: 20, fontWeight: '700', color: '#102A43',fontFamily: FONTS.heading },
+  description: { fontSize: 14, color: '#486581',fontFamily: FONTS.body },
+  meta: { fontSize: 13, color: '#627D98', marginTop: 4,fontFamily: FONTS.body },
   footerSafeArea: {
     backgroundColor: '#102A43',
   },
@@ -54,5 +54,5 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
     alignItems: 'center',
   },
-  footerText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  footerText: { color: '#fff', fontSize: 16, fontWeight: '600',fontFamily: FONTS.heading },
 });

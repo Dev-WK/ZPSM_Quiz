@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FONTS } from '../theme/fonts.ts';
 
 type Props = {
   onAccept: () => void;
@@ -41,11 +42,13 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '700',
     color: '#102A43',
+    fontFamily: FONTS.heading,
   },
   body: {
     fontSize: 16,
     lineHeight: 24,
     color: '#486581',
+    fontFamily: FONTS.body,
   },
   button: {
     backgroundColor: '#102A43',
@@ -57,5 +60,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+    fontFamily: FONTS.heading,
   },
 });

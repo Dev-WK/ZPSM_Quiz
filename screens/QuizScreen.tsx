@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { findTest } from '../data/tests.ts';
 import { getTasks } from '../data/tasks.ts';
 import type { HomeStackParamList } from '../navigation/types.ts';
-
+import { FONTS } from '../theme/fonts.ts';    
 type Props = NativeStackScreenProps<HomeStackParamList, 'Quiz'>;
 
 export default function QuizScreen({ route, navigation }: Props) {
@@ -96,18 +96,18 @@ export default function QuizScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff', padding: 20, gap: 20 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  emptyText: { fontSize: 16, color: '#486581' },
+  emptyText: { fontSize: 16, color: '#486581',fontFamily: FONTS.body },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  meta: { fontSize: 14, color: '#627D98' },
-  timer: { fontSize: 14, fontWeight: '600', color: '#486581' },
-  question: { fontSize: 22, fontWeight: '600', color: '#102A43', lineHeight: 30 },
+  meta: { fontSize: 14, color: '#627D98',fontFamily: FONTS.body },
+  timer: { fontSize: 14, fontWeight: '600', color: '#486581',fontFamily: FONTS.heading},
+  question: { fontSize: 22, fontWeight: '600', color: '#102A43', lineHeight: 30,fontFamily: FONTS.heading},
   answers: { gap: 12 },
   answerButton: {
     borderWidth: 1,
     borderColor: '#BCCCDC',
-    borderRadius: 10,
+    borderRadius: 10,   
     padding: 16,
     backgroundColor: '#fff',
   },
-  answerText: { fontSize: 16, color: '#102A43' },
+  answerText: { fontSize: 16, color: '#102A43',fontFamily: FONTS.body },
 });

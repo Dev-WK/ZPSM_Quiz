@@ -3,6 +3,7 @@ import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { Result } from '../data/results.ts';
 import { getResults } from '../storage/storage.ts';
+import { FONTS } from '../theme/fonts.ts';
 
 function ResultRow({ result }: { result: Result }) {
   return (
@@ -63,7 +64,7 @@ const styles = StyleSheet.create({
   list: { flex: 1, backgroundColor: '#fff' },
   content: { padding: 16, gap: 12 },
   emptyContainer: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  emptyText: { fontSize: 16, color: '#627D98' },
+  emptyText: { fontSize: 16, color: '#627D98', fontFamily: FONTS.body },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   left: { gap: 4 },
-  nick: { fontSize: 18, fontWeight: '700', color: '#102A43' },
-  meta: { fontSize: 13, color: '#627D98' },
-  score: { fontSize: 18, fontWeight: '700', color: '#102A43' },
+  nick: { fontSize: 18, fontWeight: '700', color: '#102A43', fontFamily: FONTS.heading },
+  meta: { fontSize: 13, color: '#627D98', fontFamily: FONTS.body },
+  score: { fontSize: 18, fontWeight: '700', color: '#102A43', fontFamily: FONTS.heading },
 });

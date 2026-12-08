@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { findTest } from '../data/tests.ts';
 import { addResult } from '../storage/storage.ts';
 import type { HomeStackParamList } from '../navigation/types.ts';
-
+import { FONTS } from '../theme/fonts.ts';
 type Props = NativeStackScreenProps<HomeStackParamList, 'Score'>;
 
 export default function ScoreScreen({ route, navigation }: Props) {
@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 12,
   },
-  score: { fontSize: 48, fontWeight: '700', color: '#102A43' },
-  testName: { fontSize: 18, color: '#486581', marginBottom: 12 },
+  score: { fontSize: 48, fontWeight: '700', color: '#102A43' ,fontFamily: FONTS.heading},
+  testName: { fontSize: 18, color: '#486581', marginBottom: 12 ,fontFamily: FONTS.body },
   input: {
     width: '100%',
     borderWidth: 1,
@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 16,
     color: '#102A43',
+    fontFamily: FONTS.body
   },
   saveButton: {
     width: '100%',
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
   saveButtonDisabled: {
     backgroundColor: '#829AB1',
   },
-  saveButtonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  saveButtonText: { color: '#fff', fontSize: 16, fontWeight: '600' ,fontFamily: FONTS.heading },
   linkButton: { paddingVertical: 10, paddingHorizontal: 16, marginTop: 4 },
-  linkText: { fontSize: 16, color: '#1A5276', fontWeight: '600' },
+  linkText: { fontSize: 16, color: '#1A5276', fontWeight: '600' ,fontFamily: FONTS.body},
 });

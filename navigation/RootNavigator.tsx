@@ -6,12 +6,13 @@ import ResultsScreen from '../screens/ResultsScreen.tsx';
 import DrawerContent from './DrawerContent.tsx';
 import type { HomeStackParamList, RootDrawerParamList } from './types.ts';
 import ScoreScreen from '../screens/ScoreScreen.tsx';
+import { FONTS } from '../theme/fonts.ts';
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 const Drawer = createDrawerNavigator<RootDrawerParamList>();
 
 function HomeStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: FONTS.heading } }}>
       <Stack.Screen
         name="Home"
         component={HomeScreen}
@@ -28,7 +29,13 @@ function HomeStack() {
 
 export default function RootNavigator() {
   return (
-    <Drawer.Navigator drawerContent={(props) => <DrawerContent {...props} />}>
+    <Drawer.Navigator
+      drawerContent={(props) => <DrawerContent {...props} />}
+      screenOptions={{
+        drawerLabelStyle: { fontFamily: FONTS.body },
+        headerTitleStyle: { fontFamily: FONTS.heading },
+      }}
+    >
       <Drawer.Screen
         name="Main"
         component={HomeStack}

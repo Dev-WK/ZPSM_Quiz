@@ -6,6 +6,7 @@ import {
 } from '@react-navigation/drawer';
 import { StyleSheet, Text } from 'react-native';
 import { TESTS } from '../data/tests.ts';
+import { FONTS } from '../theme/fonts.ts';
 
 export default function DrawerContent(props: DrawerContentComponentProps) {
   return (
@@ -16,6 +17,7 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
         <DrawerItem
           key={test.id}
           label={test.name}
+          labelStyle={{ fontFamily: FONTS.body }}
           onPress={() =>
             props.navigation.navigate('Main', {
               screen: 'Quiz',
@@ -36,5 +38,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 16,
     paddingBottom: 6,
+    fontFamily: FONTS.heading,
   },
 });

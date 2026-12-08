@@ -3,11 +3,17 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useFonts, Merriweather_700Bold } from '@expo-google-fonts/merriweather';
+import { OpenSans_400Regular } from '@expo-google-fonts/open-sans';
 import RootNavigator from './navigation/RootNavigator.tsx';
 import WelcomeScreen from './screens/WelcomeScreen.tsx';
 import { acceptTerms, hasAcceptedTerms } from './storage/storage.ts';
 
 export default function App() {
+  const [fontsReady] = useFonts({
+    Merriweather_700Bold,
+    OpenSans_400Regular,
+  });
   const [accepted, setAccepted] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -23,7 +29,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      {accepted === null ? (
+      {!fontsReady || accepted === null ? (
         <View style={styles.loader}>
           <ActivityIndicator size="large" color="#102A43" />
         </View>
