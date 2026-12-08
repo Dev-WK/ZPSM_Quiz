@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { Task } from '../data/tasks.ts';
 import { fetchTasks } from '../api/client.ts';
+import { useRemote } from '../api/useRemote.ts';
+import ErrorState from '../components/ErrorState.tsx';
 import type { HomeStackParamList } from '../navigation/types.ts';
 import { FONTS } from '../theme/fonts.ts';
 
@@ -12,43 +13,32 @@ export default function QuizScreen({ route, navigation }: Props) {
   const { testId, testName } = route.params;
   const displayName = testName ?? testId;
 
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, loading, error, reload } = useRemote(() => fetchTasks(testId), [testId]);
+  const tasks = data ?? [];
+
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const [remaining, setRemaining] = useState(0);
+  const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setTasks([]);
     setIndex(0);
     setScore(0);
-    setRemaining(0);
-
-    fetchTasks(testId)
-      .then((loaded) => {
-        if (!active) return;
-        setTasks(loaded);
-        setRemaining(loaded[0]?.duration ?? 0);
-      })
-      .catch((err) => console.warn(err))
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
+    setRemaining(null);
   }, [testId]);
 
   const task = tasks[index];
 
   useEffect(() => {
+    if (!loading && task) {
+      setRemaining(task.duration);
+    }
+  }, [loading, index, task]);
+
+  useEffect(() => {
     if (loading || !task) return;
 
     const timer = setInterval(() => {
-      setRemaining((left) => (left <= 0 ? 0 : left - 1));
+      setRemaining((left) => (left === null ? null : left <= 0 ? 0 : left - 1));
     }, 1000);
 
     return () => clearInterval(timer);
@@ -86,6 +76,10 @@ export default function QuizScreen({ route, navigation }: Props) {
     );
   }
 
+  if (error) {
+    return <ErrorState message={error} onRetry={reload} />;
+  }
+
   if (!task) {
     return (
       <View style={styles.empty}>
@@ -100,7 +94,7 @@ export default function QuizScreen({ route, navigation }: Props) {
         <Text style={styles.meta}>
           {displayName} • {index + 1} z {tasks.length}
         </Text>
-        <Text style={styles.timer}>{remaining} s</Text>
+        <Text style={styles.timer}>{remaining ?? task.duration} s</Text>
       </View>
 
       <Text style={styles.question}>{task.question}</Text>

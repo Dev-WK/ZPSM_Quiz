@@ -3,6 +3,8 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } f
 import { useFocusEffect } from '@react-navigation/native';
 import type { Result } from '../data/results.ts';
 import { fetchResults } from '../api/client.ts';
+import { useRemote } from '../api/useRemote.ts';
+import ErrorState from '../components/ErrorState.tsx';
 import { FONTS } from '../theme/fonts.ts';
 
 function ResultRow({ result }: { result: Result }) {
@@ -22,43 +24,37 @@ function ResultRow({ result }: { result: Result }) {
 }
 
 export default function ResultsScreen() {
-  const [results, setResults] = useState<Result[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, loading, error, reload } = useRemote(fetchResults);
   const [refreshing, setRefreshing] = useState(false);
-
-  const loadResults = useCallback(async () => {
-    try {
-      const data = await fetchResults();
-      setResults(data);
-    } catch (err) {
-      console.warn(err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   useFocusEffect(
     useCallback(() => {
-      loadResults();
-    }, [loadResults])
+      void reload();
+    }, [reload])
   );
 
   async function refresh() {
     setRefreshing(true);
     try {
-      await loadResults();
+      await reload();
     } finally {
       setRefreshing(false);
     }
   }
 
-  if (loading) {
+  if (loading && !refreshing) {
     return (
       <View style={styles.emptyContainer}>
         <ActivityIndicator size="large" color="#102A43" />
       </View>
     );
   }
+
+  if (error) {
+    return <ErrorState message={error} onRetry={reload} />;
+  }
+
+  const results = data ?? [];
 
   return (
     <FlatList

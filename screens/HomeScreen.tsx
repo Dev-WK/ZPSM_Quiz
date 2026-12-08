@@ -1,37 +1,28 @@
-import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { TestSummary } from '../data/tests.ts';
 import { fetchTests } from '../api/client.ts';
+import { useRemote } from '../api/useRemote.ts';
+import ErrorState from '../components/ErrorState.tsx';
 import type { HomeNavigation } from '../navigation/types.ts';
 import { FONTS } from '../theme/fonts.ts';
 
 export default function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
-  const [tests, setTests] = useState<TestSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    fetchTests()
-      .then((data) => {
-        if (active) setTests(data);
-      })
-      .catch((err) => console.warn(err))
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { data, loading, error, reload } = useRemote(fetchTests);
+  const tests = data ?? [];
 
   return (
     <View style={styles.container}>
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#102A43" />
+        </View>
+      ) : error ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : tests.length === 0 ? (
+        <View style={styles.center}>
+          <Text style={styles.emptyText}>Brak dostępnych testów.</Text>
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
@@ -60,7 +51,8 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  emptyText: { fontSize: 16, fontFamily: FONTS.body, color: '#627D98' },
   list: { padding: 16, gap: 12 },
   card: {
     backgroundColor: '#F2F5F8',
