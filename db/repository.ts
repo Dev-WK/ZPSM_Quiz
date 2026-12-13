@@ -11,13 +11,23 @@ import {
 } from './database.ts';
 import { isStale, parseLastSync } from './freshness.ts';
 
+
 const LAST_SYNC = 'tests.lastSync';
+
+export type DataSource = 'network' | 'cache' | null;
+
+let lastTestsSource: DataSource = null;
+
+export function getLastTestsSource(): DataSource {
+  return lastTestsSource;
+}
 
 export async function getTests(force = false): Promise<TestSummary[]> {
   const stored = await loadTests();
   const lastSync = parseLastSync(await readMeta(LAST_SYNC));
 
   if (!force && !isStale(lastSync, new Date()) && stored.length > 0) {
+    lastTestsSource = 'cache';
     return stored;
   }
 
@@ -25,9 +35,13 @@ export async function getTests(force = false): Promise<TestSummary[]> {
     const fresh = await fetchTests();
     await saveTests(fresh);
     await writeMeta(LAST_SYNC, new Date().toISOString());
+    lastTestsSource = 'network';
     return fresh;
   } catch (caught) {
-    if (stored.length > 0) return stored;
+    if (stored.length > 0) {
+      lastTestsSource = 'cache';
+      return stored;
+    }
     throw caught;
   }
 }
