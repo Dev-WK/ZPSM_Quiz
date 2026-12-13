@@ -8,6 +8,7 @@ import { OpenSans_400Regular } from '@expo-google-fonts/open-sans';
 import RootNavigator from './navigation/RootNavigator.tsx';
 import WelcomeScreen from './screens/WelcomeScreen.tsx';
 import { acceptTerms, hasAcceptedTerms } from './storage/storage.ts';
+import { initDatabase } from './db/database.ts';
 
 export default function App() {
   const [fontsReady] = useFonts({
@@ -17,7 +18,8 @@ export default function App() {
   const [accepted, setAccepted] = useState<boolean | null>(null);
 
   useEffect(() => {
-    hasAcceptedTerms()
+    initDatabase()
+      .then(() => hasAcceptedTerms())
       .then((value) => setAccepted(value === true))
       .catch(() => setAccepted(false));
   }, []);
