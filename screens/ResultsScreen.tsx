@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { Result } from '../data/results.ts';
@@ -27,6 +27,14 @@ export default function ResultsScreen() {
   const { data, loading, error, reload } = useRemote(fetchResults);
   const [refreshing, setRefreshing] = useState(false);
 
+  const results = useMemo(
+    () =>
+      [...(data ?? [])]
+        .reverse()
+        .sort((a, b) => b.date.localeCompare(a.date)),
+    [data]
+  );
+
   useFocusEffect(
     useCallback(() => {
       void reload();
@@ -53,8 +61,6 @@ export default function ResultsScreen() {
   if (error) {
     return <ErrorState message={error} onRetry={reload} />;
   }
-
-  const results = data ?? [];
 
   return (
     <FlatList

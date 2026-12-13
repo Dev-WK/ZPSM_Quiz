@@ -22,6 +22,7 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
   function handleRandomTest() {
     const picked = pickOne(tests);
     if (!picked) return;
+    props.navigation.closeDrawer();
     props.navigation.navigate('Main', {
       screen: 'Quiz',
       params: { testId: picked.id, testName: picked.name },
@@ -37,6 +38,7 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
       console.warn(err);
     } finally {
       setRefreshing(false);
+      props.navigation.closeDrawer();
     }
   }
 
@@ -72,12 +74,13 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
             key={test.id}
             label={test.name}
             labelStyle={{ fontFamily: FONTS.body }}
-            onPress={() =>
+            onPress={() => {
+              props.navigation.closeDrawer();
               props.navigation.navigate('Main', {
                 screen: 'Quiz',
                 params: { testId: test.id, testName: test.name },
-              })
-            }
+              });
+            }}
           />
         ))
       )}
