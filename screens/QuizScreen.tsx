@@ -1,20 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { fetchTasks } from '../api/client.ts';
+import { getTasks } from '../db/repository.ts';
 import { useRemote } from '../api/useRemote.ts';
 import ErrorState from '../components/ErrorState.tsx';
 import type { HomeStackParamList } from '../navigation/types.ts';
 import { FONTS } from '../theme/fonts.ts';
-
+import { shuffleTasks } from '../utils/shuffle.ts';
 type Props = NativeStackScreenProps<HomeStackParamList, 'Quiz'>;
 
 export default function QuizScreen({ route, navigation }: Props) {
   const { testId, testName } = route.params;
   const displayName = testName ?? testId;
 
-  const { data, loading, error, reload } = useRemote(() => fetchTasks(testId), [testId]);
-  const tasks = data ?? [];
+  const { data, loading, error, reload } = useRemote(() => getTasks(testId), [testId]);
+  const tasks = useMemo(() => shuffleTasks(data ?? []), [data]);
 
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);

@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import {
   DrawerContentScrollView,
   DrawerItem,
@@ -5,17 +6,56 @@ import {
   type DrawerContentComponentProps,
 } from '@react-navigation/drawer';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
-import { fetchTests } from '../api/client.ts';
+import { getTests, refreshTests, subscribeTests } from '../db/repository.ts';
 import { useRemote } from '../api/useRemote.ts';
 import { FONTS } from '../theme/fonts.ts';
+import { pickOne, shuffle } from '../utils/shuffle.ts';
 
 export default function DrawerContent(props: DrawerContentComponentProps) {
-  const { data, loading, error, reload } = useRemote(fetchTests);
-  const tests = data ?? [];
+  const { data, loading, error, reload } = useRemote(() => getTests());
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => subscribeTests(() => void reload()), [reload]);
+
+  const tests = useMemo(() => shuffle(data ?? []), [data]);
+
+  function handleRandomTest() {
+    const picked = pickOne(tests);
+    if (!picked) return;
+    props.navigation.navigate('Main', {
+      screen: 'Quiz',
+      params: { testId: picked.id, testName: picked.name },
+    });
+  }
+
+  async function handleFetchLatest() {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await refreshTests();
+    } catch (err) {
+      console.warn(err);
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   return (
     <DrawerContentScrollView {...props}>
       <DrawerItemList {...props} />
+
+      <Text style={styles.sectionLabel}>Akcje</Text>
+      <DrawerItem
+        label="Losowy test"
+        labelStyle={{ fontFamily: FONTS.body }}
+        onPress={handleRandomTest}
+      />
+      <DrawerItem
+        label={refreshing ? 'Pobieranie...' : 'Pobierz najnowsze testy'}
+        labelStyle={{ fontFamily: FONTS.body }}
+        onPress={() => void handleFetchLatest()}
+      />
+
       <Text style={styles.sectionLabel}>Testy</Text>
 
       {loading ? (

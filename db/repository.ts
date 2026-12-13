@@ -1,0 +1,67 @@
+import type { TestSummary } from '../data/tests.ts';
+import type { Task } from '../data/tasks.ts';
+import { fetchTasks, fetchTests } from '../api/client.ts';
+import {
+  loadTasks,
+  loadTests,
+  readMeta,
+  saveTasks,
+  saveTests,
+  writeMeta,
+} from './database.ts';
+import { isStale, parseLastSync } from './freshness.ts';
+
+const LAST_SYNC = 'tests.lastSync';
+
+export async function getTests(force = false): Promise<TestSummary[]> {
+  const stored = await loadTests();
+  const lastSync = parseLastSync(await readMeta(LAST_SYNC));
+
+  if (!force && !isStale(lastSync, new Date()) && stored.length > 0) {
+    return stored;
+  }
+
+  try {
+    const fresh = await fetchTests();
+    await saveTests(fresh);
+    await writeMeta(LAST_SYNC, new Date().toISOString());
+    return fresh;
+  } catch (caught) {
+    if (stored.length > 0) return stored;
+    throw caught;
+  }
+}
+
+export async function getTasks(testId: string, force = false): Promise<Task[]> {
+  const stored = await loadTasks(testId);
+
+  if (!force && stored !== null && stored.length > 0) {
+    return stored;
+  }
+
+  try {
+    const fresh = await fetchTasks(testId);
+    await saveTasks(testId, fresh);
+    return fresh;
+  } catch (caught) {
+    if (stored !== null && stored.length > 0) return stored;
+    throw caught;
+  }
+}
+
+const testListeners = new Set<() => void>();
+
+export function subscribeTests(listener: () => void): () => void {
+  testListeners.add(listener);
+  return () => {
+    testListeners.delete(listener);
+  };
+}
+
+export async function refreshTests(): Promise<TestSummary[]> {
+  const tests = await getTests(true);
+  for (const listener of testListeners) {
+    listener();
+  }
+  return tests;
+}

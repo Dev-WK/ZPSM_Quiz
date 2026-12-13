@@ -1,16 +1,21 @@
+import { useEffect, useMemo } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { fetchTests } from '../api/client.ts';
+import { getTests, subscribeTests } from '../db/repository.ts';
 import { useRemote } from '../api/useRemote.ts';
 import ErrorState from '../components/ErrorState.tsx';
 import type { HomeNavigation } from '../navigation/types.ts';
 import { FONTS } from '../theme/fonts.ts';
+import { shuffle } from '../utils/shuffle.ts';
 
 export default function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
-  const { data, loading, error, reload } = useRemote(fetchTests);
-  const tests = data ?? [];
+  const { data, loading, error, reload } = useRemote(() => getTests());
+
+  useEffect(() => subscribeTests(() => void reload()), [reload]);
+
+  const tests = useMemo(() => shuffle(data ?? []), [data]);
 
   return (
     <View style={styles.container}>
