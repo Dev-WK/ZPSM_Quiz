@@ -42,11 +42,42 @@ function toDateOnly(obj: Record<string, unknown>, ...keys: string[]): string {
   for (const key of keys) {
     const val = obj[key];
     if (typeof val === 'string') {
-      const match = val.trim().match(/^\d{4}-\d{2}-\d{2}/);
-      if (match) return match[0];
+      const match = val.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (match) {
+        const [, year, first, second] = match;
+        if (Number(first) > 12 && Number(second) <= 12) {
+          return `${year}-${second}-${first}`;
+        }
+        return `${year}-${first}-${second}`;
+      }
     }
   }
   return '';
+}
+
+function extractTimestamp(raw: unknown, id: string): number {
+  if (/^[0-9a-fA-F]{24}$/.test(id)) {
+    return parseInt(id.slice(0, 8), 16) * 1000;
+  }
+
+  if (!isObject(raw)) return 0;
+  for (const key of ['createdOn', 'date']) {
+    const val = raw[key];
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      return val;
+    }
+    if (typeof val === 'string' && val.trim().length > 0) {
+      const match = val.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}):(\d{2}))?/);
+      if (match) {
+        const [, year, first, second, hh = '00', mm = '00', ss = '00'] = match;
+        const [month, day] =
+          Number(first) > 12 && Number(second) <= 12 ? [second, first] : [first, second];
+        const parsed = Date.parse(`${year}-${month}-${day}T${hh}:${mm}:${ss}`);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+    }
+  }
+  return 0;
 }
 
 export function toTestSummary(raw: unknown): TestSummary {
@@ -136,13 +167,23 @@ export function toResult(raw: unknown): Result {
 
 export function toResultList(raw: unknown): Result[] {
   if (!Array.isArray(raw)) throw new ShapeError('Results have to be an array');
-  const out: Result[] = [];
+  const entries: { result: Result; ts: number }[] = [];
   for (const item of raw) {
     try {
-      out.push(toResult(item));
+      const result = toResult(item);
+      entries.push({
+        result,
+        ts: extractTimestamp(item, result.id),
+      });
     } catch (err) {
       if (!(err instanceof ShapeError)) throw err;
     }
   }
-  return out;
+
+  entries.sort((a, b) => {
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return b.result.id.localeCompare(a.result.id);
+  });
+
+  return entries.map((entry) => entry.result);
 }

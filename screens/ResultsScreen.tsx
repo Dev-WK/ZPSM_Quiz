@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Result } from '../data/results.ts';
 import { fetchResults } from '../api/client.ts';
 import { useRemote } from '../api/useRemote.ts';
@@ -24,16 +25,9 @@ function ResultRow({ result }: { result: Result }) {
 }
 
 export default function ResultsScreen() {
+  const insets = useSafeAreaInsets();
   const { data, loading, error, reload } = useRemote(fetchResults);
   const [refreshing, setRefreshing] = useState(false);
-
-  const results = useMemo(
-    () =>
-      [...(data ?? [])]
-        .reverse()
-        .sort((a, b) => b.date.localeCompare(a.date)),
-    [data]
-  );
 
   useFocusEffect(
     useCallback(() => {
@@ -62,10 +56,16 @@ export default function ResultsScreen() {
     return <ErrorState message={error} onRetry={reload} />;
   }
 
+  const results = data ?? [];
+
   return (
     <FlatList
       style={styles.list}
-      contentContainerStyle={results.length === 0 ? styles.emptyContainer : styles.content}
+      contentContainerStyle={
+        results.length === 0
+          ? styles.emptyContainer
+          : [styles.content, { paddingBottom: 24 + insets.bottom }]
+      }
       data={results}
       keyExtractor={(item) => item.id}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
